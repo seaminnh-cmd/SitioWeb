@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>浪漫的爱心</title>
+
+  <!-- 你原来的外部 CSS（如果里面就是 span 动画就保留） -->
+  <link rel="stylesheet" href="./style.css" />
+
+  <style>
+    html,
+    body {
+      height: 100%;
+      padding: 0;
+      margin: 0;
+      background: #000;
+      overflow: hidden;
+    }
+
+    /* 流星雨/星星 canvas：铺满全屏，放在最底层 */
+    #stars {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 1;
+      pointer-events: none;
+      opacity: 0.6;
+
+    }
+
+    img.love-heart {
+      width: min(1200px, 95vw);
+      height: auto;
+
+
+
+      /* 尝试减少模糊 */
+      image-rendering: -webkit-optimize-contrast;
+
+      filter:
+        contrast(160%) brightness(180%) saturate(130%) drop-shadow(0 0 20px #ff4da6) drop-shadow(0 0 50px #ff66cc);
+
+      /* 跳动 + 闪 */
+      animation: heartBeat 1.6s infinite ease-in-out;
+    }
+
+    /* 你的内容层（文字 + GIF） */
+    .content-layer {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 18px;
+    }
+
+    img {
+      display: block;
+      margin: 0 auto;
+      max-width: min(1000px, 95vw);
+      height: auto;
+    }
+
+    img.love-heart {
+      width: min(1200px, 95vw);
+      /* 想更大就把 1200 改 1400/1600 */
+      height: auto;
+
+      image-rendering: crisp-edges;
+      image-rendering: pixelated;
+      image-rendering: -webkit-optimize-contrast;
+    }
+
+    @keyframes heartBeat {
+      0% {
+        transform: scale(1);
+        filter:
+          contrast(150%) brightness(120%) saturate(170%) drop-shadow(0 0 15px #ff4da6);
+      }
+
+      50% {
+        transform: scale(1.04);
+        filter:
+          contrast(180%) brightness(150%) saturate(220%) drop-shadow(0 0 40px #ff66cc) drop-shadow(0 0 80px #ff99ff);
+      }
+
+      100% {
+        transform: scale(1);
+        filter:
+          contrast(160%) brightness(130%) saturate(190%) drop-shadow(0 0 20px #ff4da6);
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <!-- 只保留流星雨/星星 -->
+  <canvas id="stars"></canvas>
+
+  <!-- 你第一次发的爱心页面内容 -->
+  <div class="content-layer">
+    <div class="container">
+      <span>浪</span>
+      <span>漫</span>
+      <span>的</span>
+      <span>爱</span>
+      <span>心</span>
+    </div>
+
+    <img class="love-heart" src="https://pic.imgdb.cn/item/642547f5a682492fcc15cd5d.gif" alt="love gif" />
+
+
+  </div>
+
+
+
+
+
+  <!-- 统计脚本（你原来的，想要就留，不想要删掉） -->
+  <script type="text/javascript" src="//js.users.51.la/21504121.js"></script>
+
+  <script>
+    /***********************
+     * 流星雨 + 星星（❤字符）
+     ***********************/
+    let context;
+    let windowWidth;
+
+    const arr = [];
+    const starCount = 800;
+
+    const rains = [];
+    const rainCount = 20;
+
+    function initStarsCanvas() {
+      const stars = document.getElementById("stars");
+      windowWidth = window.innerWidth;
+      stars.width = windowWidth;
+      stars.height = window.innerHeight;
+      context = stars.getContext("2d");
+      context.font = "14px Arial";
+    }
+
+    const Star = function () {
+      this.x = windowWidth * Math.random();
+      this.y = 5000 * Math.random();
+      this.text = "❤";
+      this.color = "#ea80b0";
+
+      this.getColor = function () {
+        const r = Math.random();
+        this.color = (r < 0.5) ? "#333" : "#ea80b0";
+      };
+
+      this.init = function () {
+        this.getColor();
+      };
+
+      this.draw = function () {
+        context.fillStyle = this.color;
+        context.fillText(this.text, this.x, this.y);
+      };
+    };
+
+    function playStars() {
+      for (let n = 0; n < starCount; n++) {
+        arr[n].getColor();
+        arr[n].draw();
+      }
+      setTimeout(playStars, 100);
+    }
+
+    const MeteorRain = function () {
+      this.x = -1;
+      this.y = -1;
+      this.length = -1;
+      this.angle = 30;
+      this.width = -1;
+      this.height = -1;
+      this.speed = 1;
+      this.offset_x = -1;
+      this.offset_y = -1;
+      this.alpha = 1;
+      this.color1 = "#ea80b0";
+      this.color2 = "";
+
+      this.init = function () {
+        this.getPos();
+        this.alpha = 1;
+        this.getRandomColor();
+
+        let x = Math.random() * 80 + 150;
+        this.length = Math.ceil(x);
+
+        this.angle = 30;
+        x = Math.random() + 0.5;
+        this.speed = Math.ceil(x);
+
+        const cos = Math.cos(this.angle * Math.PI / 180);
+        const sin = Math.sin(this.angle * Math.PI / 180);
+        this.width = this.length * cos;
+        this.height = this.length * sin;
+        this.offset_x = this.speed * cos;
+        this.offset_y = this.speed * sin;
+        this.text = "lfr";
+        this.fontSize = 16 + Math.random() * 10; // 每条流星字大小略不同
+
+      };
+
+      this.getRandomColor = function () {
+        const a = Math.ceil(255 - 240 * Math.random());
+        this.color1 = `rgba(${a},${a},${a},1)`;
+        this.color2 = "black";
+      };
+
+      this.countPos = function () {
+        this.x = this.x - this.offset_x;
+        this.y = this.y + this.offset_y;
+      };
+
+      this.getPos = function () {
+        this.x = Math.random() * window.innerWidth;
+        this.y = Math.random() * window.innerHeight;
+      };
+
+      this.draw = function () {
+        context.save();
+        context.beginPath();
+        context.lineWidth = 1;
+        context.globalAlpha = this.alpha;
+
+        const line = context.createLinearGradient(
+          this.x, this.y,
+          this.x + this.width,
+          this.y - this.height
+        );
+
+        line.addColorStop(0, "#ea80b0");
+        line.addColorStop(0.3, this.color1);
+        line.addColorStop(0.6, this.color2);
+
+        context.strokeStyle = line;
+        context.moveTo(this.x, this.y);
+        context.lineTo(this.x + this.width, this.y - this.height);
+        context.closePath();
+        context.stroke();
+        context.restore();
+      };
+
+      this.move = function () {
+        const x = this.x + this.width - this.offset_x;
+        const y = this.y - this.height;
+        context.clearRect(x - 3, y - 3, this.offset_x + 5, this.offset_y + 5);
+
+        this.countPos();
+        this.alpha -= 0.002;
+        this.draw();
+      };
+    };
+
+    function playRains() {
+      for (let n = 0; n < rainCount; n++) {
+        const rain = rains[n];
+        rain.move();
+        if (rain.y > window.innerHeight) {
+          context.clearRect(rain.x, rain.y - rain.height, rain.width, rain.height);
+          rains[n] = new MeteorRain();
+          rains[n].init();
+        }
+      }
+      setTimeout(playRains, 2);
+    }
+
+    // 启动
+    window.addEventListener("load", () => {
+      initStarsCanvas();
+
+      // 星星
+      for (let i = 0; i < starCount; i++) {
+        const star = new Star();
+        star.init();
+        star.draw();
+        arr.push(star);
+      }
+
+      // 流星
+      for (let i = 0; i < rainCount; i++) {
+        const rain = new MeteorRain();
+        rain.init();
+        rain.draw();
+        rains.push(rain);
+      }
+
+      playStars();
+      playRains();
+    });
+
+    window.addEventListener("resize", () => {
+      initStarsCanvas();
+    });
+
+
+    window.addEventListener("load", tryAutoPlay);
+
+
+    window.addEventListener("load", () => {
+      const audio = document.getElementById("bgm");
+      if (!audio) return;
+      audio.volume = 0.85;
+      audio.play().catch(() => { });
+    });
+
+  </script>
+  <audio id="bgm" autoplay loop preload="auto" playsinline>
+    <source src="untitled.mp3" type="audio/mpeg">
+  </audio>
+
+</body>
+
+</html>
